@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Society Maintenance Payment</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    
+    <!-- React & Babel for Single File Support -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .animate-spin {
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.556.0"
+  }
+}
+</script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        /**
+         * --------------------------------------------------------------------------
+         * ICONS (Inline SVG replacements for lucide-react to ensure single-file portability)
+         * --------------------------------------------------------------------------
+         */
+        const IconBuilding2 = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+        );
+        const IconHome = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        );
+        const IconUser = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        );
+        const IconPhone = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        );
+        const IconCreditCard = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        );
+        const IconLoader2 = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        );
+        const IconCheckCircle2 = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        );
+        const IconAlertCircle = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        );
+
+        /**
+         * --------------------------------------------------------------------------
+         * CONSTANTS
+         * --------------------------------------------------------------------------
+         */
+        const API_BASE_URL = 'https://YOUR_BACKEND_URL';
+        const MAINTENANCE_AMOUNT = 1000;
+        const CURRENCY = 'INR';
+        const PaymentStatus = {
+            IDLE: 'IDLE',
+            LOADING: 'LOADING',
+            SUCCESS: 'SUCCESS',
+            ERROR: 'ERROR'
+        };
+
+        /**
+         * --------------------------------------------------------------------------
+         * SERVICES
+         * --------------------------------------------------------------------------
+         */
+        const createOrder = async (formData) => {
+            const response = await fetch(`${API_BASE_URL}/createOrder`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    flat: formData.flatNumber,
+                    name: formData.name,
+                    mobile: formData.mobile,
+                }),
+            });
+            if (!response.ok) {
+                throw new Error(`Failed to create order: ${response.statusText}`);
+            }
+            return await response.json();
+        };
+
+        const verifyPayment = async (paymentData) => {
+            const response = await fetch(`${API_BASE_URL}/paymentSuccess`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(paymentData),
+            });
+            if (!response.ok) {
+                throw new Error(`Payment verification failed: ${response.statusText}`);
+            }
+        };
+
+        /**
+         * --------------------------------------------------------------------------
+         * COMPONENTS
+         * --------------------------------------------------------------------------
+         */
+        
+        // --- Input Component ---
+        const Input = ({ label, icon: Icon, error, className = '', ...props }) => {
+            return (
+                <div className="w-full space-y-1">
+                    <label className="block text-sm font-medium text-slate-700">
+                        {label}
+                    </label>
+                    <div className="relative">
+                        {Icon && (
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <Icon size={18} />
+                            </div>
+                        )}
+                        <input
+                            className={`
+                                w-full rounded-lg border bg-white py-2.5 
+                                ${Icon ? 'pl-10 pr-4' : 'px-4'} 
+                                ${error ? 'border-red-500 focus:ring-red-200' : 'border-slate-300 focus:ring-blue-200'}
+                                text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-4 focus:outline-none transition-all duration-200
+                                ${className}
+                            `}
+                            {...props}
+                        />
+                    </div>
+                    {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+                </div>
+            );
+        };
+
+        // --- PaymentCard Component ---
+        const PaymentCard = () => {
+            const [formData, setFormData] = React.useState({
+                flatNumber: '',
+                name: '',
+                mobile: ''
+            });
+            
+            const [status, setStatus] = React.useState(PaymentStatus.IDLE);
+            const [errorMessage, setErrorMessage] = React.useState('');
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({ ...prev, [name]: value }));
+            };
+
+            const handlePayment = async (e) => {
+                e.preventDefault();
+                setStatus(PaymentStatus.LOADING);
+                setErrorMessage('');
+
+                try {
+                    // 1. Create Order
+                    const orderData = await createOrder(formData);
+
+                    // 2. Configure Razorpay
+                    const options = {
+                        key: orderData.key,
+                        amount: orderData.amount,
+                        currency: orderData.currency || "INR",
+                        name: "Green Valley Heights",
+                        description: `Maintenance for Flat ${formData.flatNumber}`,
+                        order_id: orderData.order_id,
+                        prefill: {
+                            name: formData.name,
+                            contact: formData.mobile
+                        },
+                        theme: {
+                            color: "#2563EB"
+                        },
+                        handler: async function (response) {
+                            try {
+                                // 3. Verify Payment
+                                await verifyPayment({
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_signature: response.razorpay_signature
+                                });
+                                setStatus(PaymentStatus.SUCCESS);
+                            } catch (error) {
+                                console.error(error);
+                                setStatus(PaymentStatus.ERROR);
+                                setErrorMessage('Payment verification failed.');
+                            }
+                        }
+                    };
+
+                    // 4. Open Checkout
+                    if (!window.Razorpay) {
+                        throw new Error("Razorpay SDK failed to load.");
+                    }
+
+                    const rzp1 = new window.Razorpay(options);
+                    rzp1.on('payment.failed', function (response) {
+                        setStatus(PaymentStatus.ERROR);
+                        setErrorMessage(response.error.description || 'Payment failed');
+                    });
+                    
+                    rzp1.open();
+
+                } catch (error) {
+                    console.error(error);
+                    setStatus(PaymentStatus.ERROR);
+                    setErrorMessage('Could not initiate payment. Check backend URL.');
+                }
+            };
+
+            // Success View
+            if (status === PaymentStatus.SUCCESS) {
+                return (
+                    <div className="bg-white rounded-2xl shadow-xl p-8 text-center animate-in fade-in zoom-in duration-300">
+                        <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <IconCheckCircle2 size={32} />
+                        </div>
+                        <h2 className="text-2xl font-bold text-slate-800 mb-2">Payment Successful!</h2>
+                        <p className="text-slate-600 mb-6">
+                            Your maintenance payment of <span className="font-semibold text-slate-900">₹{MAINTENANCE_AMOUNT}</span> has been recorded securely.
+                        </p>
+                        <button 
+                            onClick={() => {
+                                setStatus(PaymentStatus.IDLE);
+                                setFormData({ flatNumber: '', name: '', mobile: '' });
+                            }}
+                            className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2 px-6 rounded-lg transition-colors"
+                        >
+                            Make Another Payment
+                        </button>
+                    </div>
+                );
+            }
+
+            // Payment Form View
+            return (
+                <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
+                    <div className="bg-blue-600 px-8 py-6 text-white">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <h2 className="text-xl font-semibold opacity-90">Total Amount</h2>
+                                <p className="text-sm opacity-75">Monthly Maintenance</p>
+                            </div>
+                            <div className="text-3xl font-bold tracking-tight">
+                                ₹{MAINTENANCE_AMOUNT}
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onSubmit={handlePayment} className="p-8 space-y-6">
+                        {status === PaymentStatus.ERROR && (
+                           <div className="bg-red-50 text-red-600 p-4 rounded-lg flex items-start gap-3 text-sm">
+                             <IconAlertCircle size={20} className="shrink-0 mt-0.5" />
+                             <p>{errorMessage}</p>
+                           </div>
+                        )}
+
+                        <Input
+                            label="Flat Number"
+                            name="flatNumber"
+                            placeholder="e.g. A-402"
+                            value={formData.flatNumber}
+                            onChange={handleInputChange}
+                            icon={IconHome}
+                            required
+                        />
+
+                        <Input
+                            label="Full Name"
+                            name="name"
+                            placeholder="Enter your name"
+                            value={formData.name}
+                            onChange={handleInputChange}
+                            icon={IconUser}
+                            required
+                        />
+
+                        <Input
+                            label="Mobile Number"
+                            name="mobile"
+                            type="tel"
+                            placeholder="10-digit mobile number"
+                            value={formData.mobile}
+                            onChange={handleInputChange}
+                            icon={IconPhone}
+                            pattern="[0-9]{10}"
+                            required
+                        />
+
+                        <button
+                            type="submit"
+                            disabled={status === PaymentStatus.LOADING}
+                            className={`
+                                w-full flex items-center justify-center py-4 px-6 rounded-xl text-white font-bold text-lg shadow-lg shadow-blue-200
+                                transition-all duration-200
+                                ${status === PaymentStatus.LOADING 
+                                    ? 'bg-blue-400 cursor-wait' 
+                                    : 'bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 active:translate-y-0'
+                                }
+                            `}
+                        >
+                            {status === PaymentStatus.LOADING ? (
+                                <>
+                                    <IconLoader2 className="animate-spin mr-2" />
+                                    Processing...
+                                </>
+                            ) : (
+                                <>
+                                    Pay Maintenance
+                                    <IconCreditCard className="ml-2 opacity-80" size={20} />
+                                </>
+                            )}
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+
+        // --- App Component ---
+        const App = () => {
+            return (
+                <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-100 to-slate-200">
+                    <header className="mb-8 text-center">
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-600 text-white mb-4 shadow-lg">
+                            <IconBuilding2 size={32} />
+                        </div>
+                        <h1 className="text-3xl font-bold text-slate-800 tracking-tight">DREAM AAWAS</h1>
+                        <p className="text-slate-500 mt-2">Society Maintenance Portal</p>
+                    </header>
+                    
+                    <main className="w-full max-w-md">
+                        <PaymentCard />
+                    </main>
+                    
+                    <footer className="mt-12 text-center text-slate-400 text-sm">
+                        <p>&copy; {new Date().getFullYear()} SocietyPay. Secure payments powered by Razorpay.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        // --- Render ---
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
